@@ -12,7 +12,7 @@ using Restaurante.Data;
 namespace Restaurante.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20260416161051_InitialCreate")]
+    [Migration("20260417114517_InitialCreate")]
     partial class InitialCreate
     {
         /// <inheritdoc />
@@ -24,6 +24,21 @@ namespace Restaurante.Migrations
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
+
+            modelBuilder.Entity("IngredienteItemCardapio", b =>
+                {
+                    b.Property<int>("IngredientesId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ItensId")
+                        .HasColumnType("int");
+
+                    b.HasKey("IngredientesId", "ItensId");
+
+                    b.HasIndex("ItensId");
+
+                    b.ToTable("ItemCardapioIngrediente", (string)null);
+                });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole", b =>
                 {
@@ -158,6 +173,33 @@ namespace Restaurante.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
+            modelBuilder.Entity("Restaurante.Models.AplicativoParceiro", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("Ativo")
+                        .HasColumnType("bit");
+
+                    b.Property<decimal>("Comissao")
+                        .HasColumnType("decimal(5,4)");
+
+                    b.Property<string>("Nome")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<decimal>("TaxaFixa")
+                        .HasColumnType("decimal(10,2)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("AplicativosParceiros");
+                });
+
             modelBuilder.Entity("Restaurante.Models.ApplicationUser", b =>
                 {
                     b.Property<string>("Id")
@@ -230,6 +272,34 @@ namespace Restaurante.Migrations
                     b.ToTable("AspNetUsers", (string)null);
                 });
 
+            modelBuilder.Entity("Restaurante.Models.Atendimento", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("PedidoId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("TipoAtendimento")
+                        .IsRequired()
+                        .HasMaxLength(21)
+                        .HasColumnType("nvarchar(21)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PedidoId")
+                        .IsUnique();
+
+                    b.ToTable("Atendimentos");
+
+                    b.HasDiscriminator<string>("TipoAtendimento").HasValue("Atendimento");
+
+                    b.UseTphMappingStrategy();
+                });
+
             modelBuilder.Entity("Restaurante.Models.ConfiguracaoReserva", b =>
                 {
                     b.Property<int>("Id")
@@ -238,13 +308,13 @@ namespace Restaurante.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<int>("AntecedenciaMinimaHoras")
+                    b.Property<int>("AntecedenciaMinimaMinutos")
                         .HasColumnType("int");
 
-                    b.Property<int>("HorarioFimHoras")
+                    b.Property<int>("HorarioFimMinutos")
                         .HasColumnType("int");
 
-                    b.Property<int>("HorarioInicioHoras")
+                    b.Property<int>("HorarioInicioMinutos")
                         .HasColumnType("int");
 
                     b.HasKey("Id");
@@ -279,6 +349,31 @@ namespace Restaurante.Migrations
                     b.ToTable("EnderecoClientes");
                 });
 
+            modelBuilder.Entity("Restaurante.Models.Ingrediente", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("Alergeno")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Descricao")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<string>("Nome")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("nvarchar(80)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Ingredientes");
+                });
+
             modelBuilder.Entity("Restaurante.Models.ItemCardapio", b =>
                 {
                     b.Property<int>("Id")
@@ -289,6 +384,9 @@ namespace Restaurante.Migrations
 
                     b.Property<bool>("Ativo")
                         .HasColumnType("bit");
+
+                    b.Property<int>("Categoria")
+                        .HasColumnType("int");
 
                     b.Property<string>("Descricao")
                         .IsRequired()
@@ -420,6 +518,43 @@ namespace Restaurante.Migrations
                     b.ToTable("Pedidos");
                 });
 
+            modelBuilder.Entity("Restaurante.Models.PerfilCliente", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("AceitaPromocoes")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Cpf")
+                        .HasMaxLength(14)
+                        .HasColumnType("nvarchar(14)");
+
+                    b.Property<DateTime>("CriadoEm")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("DataNascimento")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("PreferenciasAlimentares")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<string>("UsuarioId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UsuarioId")
+                        .IsUnique();
+
+                    b.ToTable("PerfisCliente");
+                });
+
             modelBuilder.Entity("Restaurante.Models.ReservaMesa", b =>
                 {
                     b.Property<int>("Id")
@@ -428,12 +563,14 @@ namespace Restaurante.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<bool>("Cancelada")
-                        .HasColumnType("bit");
-
                     b.Property<string>("ClienteId")
                         .IsRequired()
                         .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("CodigoConfirmacao")
+                        .IsRequired()
+                        .HasMaxLength(12)
+                        .HasColumnType("nvarchar(12)");
 
                     b.Property<DateTime>("CriadaEm")
                         .HasColumnType("datetime2");
@@ -441,19 +578,64 @@ namespace Restaurante.Migrations
                     b.Property<DateTime>("DataHora")
                         .HasColumnType("datetime2");
 
+                    b.Property<DateTime>("DataReserva")
+                        .HasColumnType("datetime2");
+
                     b.Property<int>("MesaId")
                         .HasColumnType("int");
 
+                    b.Property<string>("ObservacaoGestor")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
                     b.Property<int>("QuantidadePessoas")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Turno")
                         .HasColumnType("int");
 
                     b.HasKey("Id");
 
                     b.HasIndex("ClienteId");
 
-                    b.HasIndex("MesaId");
+                    b.HasIndex("MesaId", "DataReserva")
+                        .IsUnique()
+                        .HasFilter("[Status] IN (1, 2)");
 
                     b.ToTable("Reservas");
+                });
+
+            modelBuilder.Entity("Restaurante.Models.SugestaoChefe", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CriadaEm")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("Data")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("ItemCardapioId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Turno")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ItemCardapioId");
+
+                    b.HasIndex("Data", "Turno")
+                        .IsUnique();
+
+                    b.ToTable("SugestoesChefe");
                 });
 
             modelBuilder.Entity("Restaurante.Models.TaxaDelivery", b =>
@@ -481,6 +663,83 @@ namespace Restaurante.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("TaxasDelivery");
+                });
+
+            modelBuilder.Entity("Restaurante.Models.AtendimentoDeliveryAplicativo", b =>
+                {
+                    b.HasBaseType("Restaurante.Models.Atendimento");
+
+                    b.Property<int>("AplicativoParceiroId")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("ComissaoPercentual")
+                        .HasColumnType("decimal(5,4)");
+
+                    b.Property<string>("EnderecoEntrega")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<decimal>("TaxaFixa")
+                        .HasColumnType("decimal(10,2)");
+
+                    b.HasIndex("AplicativoParceiroId");
+
+                    b.HasDiscriminator().HasValue("DeliveryAplicativo");
+                });
+
+            modelBuilder.Entity("Restaurante.Models.AtendimentoDeliveryProprio", b =>
+                {
+                    b.HasBaseType("Restaurante.Models.Atendimento");
+
+                    b.Property<string>("EnderecoEntrega")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<string>("ModalidadeDescricao")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal>("TaxaFixa")
+                        .HasColumnType("decimal(10,2)");
+
+                    b.ToTable("Atendimentos", t =>
+                        {
+                            t.Property("EnderecoEntrega")
+                                .HasColumnName("AtendimentoDeliveryProprio_EnderecoEntrega");
+
+                            t.Property("TaxaFixa")
+                                .HasColumnName("AtendimentoDeliveryProprio_TaxaFixa");
+                        });
+
+                    b.HasDiscriminator().HasValue("DeliveryProprio");
+                });
+
+            modelBuilder.Entity("Restaurante.Models.AtendimentoPresencial", b =>
+                {
+                    b.HasBaseType("Restaurante.Models.Atendimento");
+
+                    b.Property<int?>("MesaId")
+                        .HasColumnType("int");
+
+                    b.HasIndex("MesaId");
+
+                    b.HasDiscriminator().HasValue("Presencial");
+                });
+
+            modelBuilder.Entity("IngredienteItemCardapio", b =>
+                {
+                    b.HasOne("Restaurante.Models.Ingrediente", null)
+                        .WithMany()
+                        .HasForeignKey("IngredientesId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Restaurante.Models.ItemCardapio", null)
+                        .WithMany()
+                        .HasForeignKey("ItensId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
@@ -534,6 +793,17 @@ namespace Restaurante.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("Restaurante.Models.Atendimento", b =>
+                {
+                    b.HasOne("Restaurante.Models.Pedido", "Pedido")
+                        .WithOne("Atendimento")
+                        .HasForeignKey("Restaurante.Models.Atendimento", "PedidoId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Pedido");
+                });
+
             modelBuilder.Entity("Restaurante.Models.EnderecoCliente", b =>
                 {
                     b.HasOne("Restaurante.Models.ApplicationUser", "Cliente")
@@ -575,6 +845,17 @@ namespace Restaurante.Migrations
                     b.Navigation("Cliente");
                 });
 
+            modelBuilder.Entity("Restaurante.Models.PerfilCliente", b =>
+                {
+                    b.HasOne("Restaurante.Models.ApplicationUser", "Usuario")
+                        .WithOne("Perfil")
+                        .HasForeignKey("Restaurante.Models.PerfilCliente", "UsuarioId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Usuario");
+                });
+
             modelBuilder.Entity("Restaurante.Models.ReservaMesa", b =>
                 {
                     b.HasOne("Restaurante.Models.ApplicationUser", "Cliente")
@@ -594,9 +875,47 @@ namespace Restaurante.Migrations
                     b.Navigation("Mesa");
                 });
 
+            modelBuilder.Entity("Restaurante.Models.SugestaoChefe", b =>
+                {
+                    b.HasOne("Restaurante.Models.ItemCardapio", "ItemCardapio")
+                        .WithMany()
+                        .HasForeignKey("ItemCardapioId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("ItemCardapio");
+                });
+
+            modelBuilder.Entity("Restaurante.Models.AtendimentoDeliveryAplicativo", b =>
+                {
+                    b.HasOne("Restaurante.Models.AplicativoParceiro", "AplicativoParceiro")
+                        .WithMany("Atendimentos")
+                        .HasForeignKey("AplicativoParceiroId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("AplicativoParceiro");
+                });
+
+            modelBuilder.Entity("Restaurante.Models.AtendimentoPresencial", b =>
+                {
+                    b.HasOne("Restaurante.Models.Mesa", "Mesa")
+                        .WithMany()
+                        .HasForeignKey("MesaId");
+
+                    b.Navigation("Mesa");
+                });
+
+            modelBuilder.Entity("Restaurante.Models.AplicativoParceiro", b =>
+                {
+                    b.Navigation("Atendimentos");
+                });
+
             modelBuilder.Entity("Restaurante.Models.ApplicationUser", b =>
                 {
                     b.Navigation("Enderecos");
+
+                    b.Navigation("Perfil");
                 });
 
             modelBuilder.Entity("Restaurante.Models.Mesa", b =>
@@ -606,6 +925,8 @@ namespace Restaurante.Migrations
 
             modelBuilder.Entity("Restaurante.Models.Pedido", b =>
                 {
+                    b.Navigation("Atendimento");
+
                     b.Navigation("Itens");
                 });
 #pragma warning restore 612, 618

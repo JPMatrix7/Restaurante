@@ -12,6 +12,22 @@ namespace Restaurante.Migrations
         protected override void Up(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.CreateTable(
+                name: "AplicativosParceiros",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    Nome = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
+                    Comissao = table.Column<decimal>(type: "decimal(5,4)", nullable: false),
+                    TaxaFixa = table.Column<decimal>(type: "decimal(10,2)", nullable: false),
+                    Ativo = table.Column<bool>(type: "bit", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_AplicativosParceiros", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "AspNetRoles",
                 columns: table => new
                 {
@@ -58,13 +74,28 @@ namespace Restaurante.Migrations
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
-                    AntecedenciaMinimaHoras = table.Column<int>(type: "int", nullable: false),
-                    HorarioInicioHoras = table.Column<int>(type: "int", nullable: false),
-                    HorarioFimHoras = table.Column<int>(type: "int", nullable: false)
+                    AntecedenciaMinimaMinutos = table.Column<int>(type: "int", nullable: false),
+                    HorarioInicioMinutos = table.Column<int>(type: "int", nullable: false),
+                    HorarioFimMinutos = table.Column<int>(type: "int", nullable: false)
                 },
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_ConfiguracoesReserva", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "Ingredientes",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    Nome = table.Column<string>(type: "nvarchar(80)", maxLength: 80, nullable: false),
+                    Descricao = table.Column<string>(type: "nvarchar(300)", maxLength: 300, nullable: true),
+                    Alergeno = table.Column<bool>(type: "bit", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Ingredientes", x => x.Id);
                 });
 
             migrationBuilder.CreateTable(
@@ -77,6 +108,7 @@ namespace Restaurante.Migrations
                     Descricao = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: false),
                     Preco = table.Column<decimal>(type: "decimal(10,2)", nullable: false),
                     Turno = table.Column<int>(type: "int", nullable: false),
+                    Categoria = table.Column<int>(type: "int", nullable: false),
                     PratoDoDia = table.Column<bool>(type: "bit", nullable: false),
                     Ativo = table.Column<bool>(type: "bit", nullable: false)
                 },
@@ -273,6 +305,76 @@ namespace Restaurante.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "PerfisCliente",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    UsuarioId = table.Column<string>(type: "nvarchar(450)", nullable: false),
+                    DataNascimento = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    Cpf = table.Column<string>(type: "nvarchar(14)", maxLength: 14, nullable: true),
+                    PreferenciasAlimentares = table.Column<string>(type: "nvarchar(300)", maxLength: 300, nullable: true),
+                    AceitaPromocoes = table.Column<bool>(type: "bit", nullable: false),
+                    CriadoEm = table.Column<DateTime>(type: "datetime2", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_PerfisCliente", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_PerfisCliente_AspNetUsers_UsuarioId",
+                        column: x => x.UsuarioId,
+                        principalTable: "AspNetUsers",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "ItemCardapioIngrediente",
+                columns: table => new
+                {
+                    IngredientesId = table.Column<int>(type: "int", nullable: false),
+                    ItensId = table.Column<int>(type: "int", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_ItemCardapioIngrediente", x => new { x.IngredientesId, x.ItensId });
+                    table.ForeignKey(
+                        name: "FK_ItemCardapioIngrediente_Ingredientes_IngredientesId",
+                        column: x => x.IngredientesId,
+                        principalTable: "Ingredientes",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_ItemCardapioIngrediente_ItensCardapio_ItensId",
+                        column: x => x.ItensId,
+                        principalTable: "ItensCardapio",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "SugestoesChefe",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    Data = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    Turno = table.Column<int>(type: "int", nullable: false),
+                    ItemCardapioId = table.Column<int>(type: "int", nullable: false),
+                    CriadaEm = table.Column<DateTime>(type: "datetime2", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_SugestoesChefe", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_SugestoesChefe_ItensCardapio_ItemCardapioId",
+                        column: x => x.ItemCardapioId,
+                        principalTable: "ItensCardapio",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "Reservas",
                 columns: table => new
                 {
@@ -283,7 +385,11 @@ namespace Restaurante.Migrations
                     DataHora = table.Column<DateTime>(type: "datetime2", nullable: false),
                     QuantidadePessoas = table.Column<int>(type: "int", nullable: false),
                     CriadaEm = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    Cancelada = table.Column<bool>(type: "bit", nullable: false)
+                    Status = table.Column<int>(type: "int", nullable: false),
+                    ObservacaoGestor = table.Column<string>(type: "nvarchar(300)", maxLength: 300, nullable: true),
+                    DataReserva = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    Turno = table.Column<int>(type: "int", nullable: false),
+                    CodigoConfirmacao = table.Column<string>(type: "nvarchar(12)", maxLength: 12, nullable: false)
                 },
                 constraints: table =>
                 {
@@ -300,6 +406,45 @@ namespace Restaurante.Migrations
                         principalTable: "Mesas",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "Atendimentos",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    PedidoId = table.Column<int>(type: "int", nullable: false),
+                    TipoAtendimento = table.Column<string>(type: "nvarchar(21)", maxLength: 21, nullable: false),
+                    EnderecoEntrega = table.Column<string>(type: "nvarchar(300)", maxLength: 300, nullable: true),
+                    AplicativoParceiroId = table.Column<int>(type: "int", nullable: true),
+                    ComissaoPercentual = table.Column<decimal>(type: "decimal(5,4)", nullable: true),
+                    TaxaFixa = table.Column<decimal>(type: "decimal(10,2)", nullable: true),
+                    AtendimentoDeliveryProprio_EnderecoEntrega = table.Column<string>(type: "nvarchar(300)", maxLength: 300, nullable: true),
+                    AtendimentoDeliveryProprio_TaxaFixa = table.Column<decimal>(type: "decimal(10,2)", nullable: true),
+                    ModalidadeDescricao = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    MesaId = table.Column<int>(type: "int", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Atendimentos", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_Atendimentos_AplicativosParceiros_AplicativoParceiroId",
+                        column: x => x.AplicativoParceiroId,
+                        principalTable: "AplicativosParceiros",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_Atendimentos_Mesas_MesaId",
+                        column: x => x.MesaId,
+                        principalTable: "Mesas",
+                        principalColumn: "Id");
+                    table.ForeignKey(
+                        name: "FK_Atendimentos_Pedidos_PedidoId",
+                        column: x => x.PedidoId,
+                        principalTable: "Pedidos",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateTable(
@@ -371,9 +516,30 @@ namespace Restaurante.Migrations
                 filter: "[NormalizedUserName] IS NOT NULL");
 
             migrationBuilder.CreateIndex(
+                name: "IX_Atendimentos_AplicativoParceiroId",
+                table: "Atendimentos",
+                column: "AplicativoParceiroId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Atendimentos_MesaId",
+                table: "Atendimentos",
+                column: "MesaId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Atendimentos_PedidoId",
+                table: "Atendimentos",
+                column: "PedidoId",
+                unique: true);
+
+            migrationBuilder.CreateIndex(
                 name: "IX_EnderecoClientes_ClienteId",
                 table: "EnderecoClientes",
                 column: "ClienteId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_ItemCardapioIngrediente_ItensId",
+                table: "ItemCardapioIngrediente",
+                column: "ItensId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_ItensPedido_ItemCardapioId",
@@ -397,14 +563,33 @@ namespace Restaurante.Migrations
                 column: "ClienteId");
 
             migrationBuilder.CreateIndex(
+                name: "IX_PerfisCliente_UsuarioId",
+                table: "PerfisCliente",
+                column: "UsuarioId",
+                unique: true);
+
+            migrationBuilder.CreateIndex(
                 name: "IX_Reservas_ClienteId",
                 table: "Reservas",
                 column: "ClienteId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_Reservas_MesaId",
+                name: "IX_Reservas_MesaId_DataReserva",
                 table: "Reservas",
-                column: "MesaId");
+                columns: new[] { "MesaId", "DataReserva" },
+                unique: true,
+                filter: "[Status] IN (1, 2)");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_SugestoesChefe_Data_Turno",
+                table: "SugestoesChefe",
+                columns: new[] { "Data", "Turno" },
+                unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_SugestoesChefe_ItemCardapioId",
+                table: "SugestoesChefe",
+                column: "ItemCardapioId");
         }
 
         /// <inheritdoc />
@@ -426,16 +611,28 @@ namespace Restaurante.Migrations
                 name: "AspNetUserTokens");
 
             migrationBuilder.DropTable(
+                name: "Atendimentos");
+
+            migrationBuilder.DropTable(
                 name: "ConfiguracoesReserva");
 
             migrationBuilder.DropTable(
                 name: "EnderecoClientes");
 
             migrationBuilder.DropTable(
+                name: "ItemCardapioIngrediente");
+
+            migrationBuilder.DropTable(
                 name: "ItensPedido");
 
             migrationBuilder.DropTable(
+                name: "PerfisCliente");
+
+            migrationBuilder.DropTable(
                 name: "Reservas");
+
+            migrationBuilder.DropTable(
+                name: "SugestoesChefe");
 
             migrationBuilder.DropTable(
                 name: "TaxasDelivery");
@@ -444,13 +641,19 @@ namespace Restaurante.Migrations
                 name: "AspNetRoles");
 
             migrationBuilder.DropTable(
-                name: "ItensCardapio");
+                name: "AplicativosParceiros");
+
+            migrationBuilder.DropTable(
+                name: "Ingredientes");
 
             migrationBuilder.DropTable(
                 name: "Pedidos");
 
             migrationBuilder.DropTable(
                 name: "Mesas");
+
+            migrationBuilder.DropTable(
+                name: "ItensCardapio");
 
             migrationBuilder.DropTable(
                 name: "AspNetUsers");
