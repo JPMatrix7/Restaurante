@@ -1,0 +1,36 @@
+@model Restaurante.Models.ItemCardapio
+@{ ViewData["Title"] = "Excluir item"; }
+
+<div class="page-header">
+    <h2 class="text-danger"><i class="bi bi-trash me-2"></i>Excluir item</h2>
+</div>
+
+<div class="card">
+    <div class="card-body p-4">
+        <div class="alert alert-danger d-flex align-items-center">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>
+            <div>Esta ação é irreversível. Tem certeza que deseja excluir o item abaixo?</div>
+        </div>
+
+        <dl class="row">
+            <dt class="col-sm-3">Nome</dt>
+            <dd class="col-sm-9">@Model.Nome</dd>
+            <dt class="col-sm-3">Turno</dt>
+            <dd class="col-sm-9">@Model.Turno</dd>
+            <dt class="col-sm-3">Preço</dt>
+            <dd class="col-sm-9">R$ @Model.Preco.ToString("F2")</dd>
+            <dt class="col-sm-3">Descrição</dt>
+            <dd class="col-sm-9">@Model.Descricao</dd>
+        </dl>
+
+        <form method="post">
+            <input type="hidden" asp-for="Id" />
+            <button type="submit" class="btn btn-danger">
+                <i class="bi bi-trash me-1"></i> Confirmar exclusão
+            </button>
+            <a class="btn btn-outline-dark" asp-action="Index">
+                <i class="bi bi-arrow-left me-1"></i> Voltar
+            </a>
+        </form>
+    </div>
+</div>

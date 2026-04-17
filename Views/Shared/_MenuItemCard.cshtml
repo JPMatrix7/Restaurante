@@ -1,0 +1,57 @@
+@using Microsoft.AspNetCore.Identity
+@using Restaurante.Models
+@inject SignInManager<ApplicationUser> SignInManager
+@inject UserManager<ApplicationUser> UserManager
+@model Restaurante.Models.ItemCardapio
+@{
+    var u = await UserManager.GetUserAsync(User);
+    var podeComprar = u != null && await UserManager.IsInRoleAsync(u, Roles.Cliente);
+    var retornoUrl = Context.Request.Path + Context.Request.QueryString;
+}
+<div class="card menu-card h-100">
+    <div class="card-body">
+        <div class="d-flex justify-content-between align-items-start mb-2">
+            <span class="categoria-badge cat-@Model.Categoria.ToString().ToLower()">
+                @switch (Model.Categoria)
+                {
+                    case Restaurante.Models.CategoriaPrato.Bovina:
+                        <i class="bi bi-fire"></i>
+                        <span>Bovina</span>
+                        break;
+                    case Restaurante.Models.CategoriaPrato.Aves:
+                        <i class="bi bi-egg-fried"></i>
+                        <span>Aves</span>
+                        break;
+                    case Restaurante.Models.CategoriaPrato.Peixes:
+                        <i class="bi bi-water"></i>
+                        <span>Peixes</span>
+                        break;
+                    case Restaurante.Models.CategoriaPrato.Vegetariano:
+                        <i class="bi bi-flower1"></i>
+                        <span>Vegetariano</span>
+                        break;
+                }
+            </span>
+            @if (Model.PratoDoDia)
+            {
+                <span class="badge bg-warning"><i class="bi bi-star-fill"></i> Prato do dia</span>
+            }
+        </div>
+        <h5>@Model.Nome</h5>
+        <p class="card-description">@Model.Descricao</p>
+        <div class="d-flex justify-content-between align-items-center mt-auto">
+            <span class="price">R$ @Model.Preco.ToString("F2")</span>
+            @if (podeComprar)
+            {
+                <form method="post" asp-controller="Carrinho" asp-action="Adicionar" class="m-0">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="itemId" value="@Model.Id" />
+                    <input type="hidden" name="retorno" value="@retornoUrl" />
+                    <button type="submit" class="btn btn-sm btn-dark" title="Adicionar ao carrinho">
+                        <i class="bi bi-cart-plus"></i> Adicionar
+                    </button>
+                </form>
+            }
+        </div>
+    </div>
+</div>

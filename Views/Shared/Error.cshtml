@@ -1,0 +1,17 @@
+@model ErrorViewModel
+@{ ViewData["Title"] = "Erro"; }
+
+<div class="empty-state mt-5">
+    <i class="bi bi-exclamation-octagon text-danger"></i>
+    <h5>Ocorreu um erro</h5>
+    <p>Não foi possível processar sua solicitação. Tente novamente.</p>
+    @if (Model.ShowRequestId)
+    {
+        <p class="small text-muted">
+            <strong>ID da requisição:</strong> <code>@Model.RequestId</code>
+        </p>
+    }
+    <a class="btn btn-dark mt-2" asp-controller="Home" asp-action="Index">
+        <i class="bi bi-house me-1"></i> Voltar ao início
+    </a>
+</div>

@@ -1,0 +1,23 @@
+# Build
+bin/
+obj/
+*.user
+
+# IDE
+.vs/
+.idea/
+*.suo
+
+# Environment
+.env
+
+# Documentação interna (não versionada)
+instrucoes/
+
+# Logs
+*.log
+
+# Runtime
+*.db
+*.db-shm
+*.db-wal

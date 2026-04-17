@@ -1,0 +1,16 @@
+@model Restaurante.Models.Mesa
+<div asp-validation-summary="All" class="text-danger"></div>
+<div class="mb-3">
+    <label asp-for="Numero" class="form-label"></label>
+    <input asp-for="Numero" class="form-control" />
+    <span asp-validation-for="Numero" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="Capacidade" class="form-label"></label>
+    <input asp-for="Capacidade" class="form-control" />
+    <span asp-validation-for="Capacidade" class="text-danger"></span>
+</div>
+<div class="form-check mb-3">
+    <input asp-for="Ativa" class="form-check-input" />
+    <label asp-for="Ativa" class="form-check-label"></label>
+</div>

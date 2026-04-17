@@ -1,0 +1,25 @@
+@model Restaurante.Models.TaxaDelivery
+<div asp-validation-summary="All" class="text-danger"></div>
+<div class="mb-3">
+    <label asp-for="Modalidade" class="form-label"></label>
+    <input asp-for="Modalidade" class="form-control" />
+    <span asp-validation-for="Modalidade" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="Turno" class="form-label"></label>
+    <select asp-for="Turno" asp-items="Html.GetEnumSelectList<Restaurante.Models.Turno>()" class="form-select"></select>
+</div>
+<div class="mb-3">
+    <label asp-for="Valor" class="form-label"></label>
+    <div class="input-group">
+        <span class="input-group-text">R$</span>
+        <input asp-for="Valor" class="form-control" type="text" inputmode="decimal"
+               placeholder="0,00" autocomplete="off" />
+    </div>
+    <div class="form-text">Use vírgula para separar os centavos. Ex: 9,90</div>
+    <span asp-validation-for="Valor" class="text-danger"></span>
+</div>
+<div class="form-check mb-3">
+    <input asp-for="Ativa" class="form-check-input" />
+    <label asp-for="Ativa" class="form-check-label"></label>
+</div>

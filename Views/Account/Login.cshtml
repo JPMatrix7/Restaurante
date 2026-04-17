@@ -1,0 +1,66 @@
+@model Restaurante.Models.ViewModels.LoginViewModel
+@{ ViewData["Title"] = "Entrar"; }
+
+<div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+        <div class="card shadow-sm">
+            <div class="card-body p-4 p-md-5">
+                <div class="text-center mb-4">
+                    <i class="bi bi-person-circle text-primary-custom" style="font-size:3rem;"></i>
+                    <h2 class="mt-2">Entrar</h2>
+                    <p class="text-muted small mb-0">Acesse sua conta para fazer pedidos e reservas</p>
+                </div>
+
+                <form method="post">
+                    <div asp-validation-summary="All" class="text-danger mb-3"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="Email" class="form-label">
+                            <i class="bi bi-envelope me-1"></i>@Html.DisplayNameFor(m => m.Email)
+                        </label>
+                        <input asp-for="Email" class="form-control" placeholder="seu@email.com" />
+                        <span asp-validation-for="Email" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Senha" class="form-label">
+                            <i class="bi bi-lock me-1"></i>@Html.DisplayNameFor(m => m.Senha)
+                        </label>
+                        <input asp-for="Senha" class="form-control" />
+                        <span asp-validation-for="Senha" class="text-danger small"></span>
+                    </div>
+
+                    <div class="form-check mb-3">
+                        <input asp-for="Lembrar" class="form-check-input" />
+                        <label asp-for="Lembrar" class="form-check-label"></label>
+                    </div>
+
+                    <button type="submit" class="btn btn-dark w-100 mb-3">
+                        <i class="bi bi-box-arrow-in-right me-1"></i> Entrar
+                    </button>
+                </form>
+
+                <div class="text-center">
+                    <small class="text-muted">Ainda não tem conta?</small>
+                    <a asp-action="Register" class="d-block mt-1">Criar conta de cliente</a>
+                </div>
+
+                <hr class="my-4">
+
+                <div class="small">
+                    <p class="text-muted mb-1"><strong>Credenciais de demonstração:</strong></p>
+                    <p class="mb-1">
+                        <i class="bi bi-person-gear"></i>
+                        Gestor — <code>gestor@restaurante.com</code> / <code>Gestor@@123</code>
+                    </p>
+                    <p class="mb-0">
+                        <i class="bi bi-person"></i>
+                        Cliente — <code>cliente@restaurante.com</code> / <code>Cliente@@123</code>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

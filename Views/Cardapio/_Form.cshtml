@@ -1,0 +1,74 @@
+@model Restaurante.Models.ItemCardapio
+@{
+    var todos = ViewBag.TodosIngredientes as List<Restaurante.Models.Ingrediente> ?? new();
+    var sel = (ViewBag.IngredientesSelecionados as int[]) ?? Array.Empty<int>();
+}
+<div asp-validation-summary="All" class="text-danger mb-3"></div>
+<div class="mb-3">
+    <label asp-for="Nome" class="form-label"></label>
+    <input asp-for="Nome" class="form-control" />
+    <span asp-validation-for="Nome" class="text-danger small"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="Descricao" class="form-label"></label>
+    <textarea asp-for="Descricao" class="form-control" rows="3"></textarea>
+    <span asp-validation-for="Descricao" class="text-danger small"></span>
+</div>
+<div class="row g-3 mb-3">
+    <div class="col-md-6">
+        <label asp-for="Preco" class="form-label"></label>
+        <div class="input-group">
+            <span class="input-group-text">R$</span>
+            <input asp-for="Preco" class="form-control" type="text" inputmode="decimal"
+                   placeholder="0,00" autocomplete="off" />
+        </div>
+        <div class="form-text">Use vírgula para os centavos. Ex: 29,90</div>
+        <span asp-validation-for="Preco" class="text-danger small"></span>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="Turno" class="form-label"></label>
+        <select asp-for="Turno" asp-items="Html.GetEnumSelectList<Restaurante.Models.Turno>()" class="form-select"></select>
+    </div>
+</div>
+<div class="mb-3">
+    <label asp-for="Categoria" class="form-label"></label>
+    <select asp-for="Categoria" asp-items="Html.GetEnumSelectList<Restaurante.Models.CategoriaPrato>()" class="form-select"></select>
+    <div class="form-text">Usado pelos clientes para filtrar o cardápio.</div>
+</div>
+<div class="mb-3">
+    <label class="form-label">Ingredientes (N–N)</label>
+    @if (!todos.Any())
+    {
+        <div class="form-text">
+            Nenhum ingrediente cadastrado.
+            <a asp-controller="Ingredientes" asp-action="Create">Cadastrar um →</a>
+        </div>
+    }
+    else
+    {
+        <div class="row g-2">
+            @foreach (var ing in todos)
+            {
+                var checado = sel.Contains(ing.Id) ? "checked" : "";
+                <div class="col-md-4 col-sm-6">
+                    <div class="form-check">
+                        <input type="checkbox" name="ingredienteIds" value="@ing.Id"
+                               class="form-check-input" id="ing_@ing.Id" @checado />
+                        <label class="form-check-label" for="ing_@ing.Id">
+                            @ing.Nome
+                            @if (ing.Alergeno) { <span class="badge bg-warning text-dark ms-1">⚠️</span> }
+                        </label>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>
+<div class="form-check mb-2">
+    <input asp-for="PratoDoDia" class="form-check-input" />
+    <label asp-for="PratoDoDia" class="form-check-label"></label>
+</div>
+<div class="form-check mb-4">
+    <input asp-for="Ativo" class="form-check-input" />
+    <label asp-for="Ativo" class="form-check-label"></label>
+</div>

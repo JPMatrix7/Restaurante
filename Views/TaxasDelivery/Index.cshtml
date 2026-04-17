@@ -1,0 +1,64 @@
+@model IEnumerable<Restaurante.Models.TaxaDelivery>
+@{ ViewData["Title"] = "Taxas de delivery"; }
+
+<div class="page-header d-flex justify-content-between align-items-center flex-wrap gap-3">
+    <div>
+        <h2><i class="bi bi-truck text-accent me-2"></i>Taxas de delivery</h2>
+        <p class="lead mb-0">Valores aplicados por modalidade e turno</p>
+    </div>
+    <a class="btn btn-dark" asp-action="Create">
+        <i class="bi bi-plus-lg me-1"></i> Nova taxa
+    </a>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="empty-state">
+        <i class="bi bi-truck-flatbed"></i>
+        <h5>Nenhuma taxa cadastrada</h5>
+        <p>Defina valores de delivery por modalidade e turno.</p>
+    </div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th>Modalidade</th>
+                    <th>Turno</th>
+                    <th>Valor</th>
+                    <th>Status</th>
+                    <th style="width:140px">Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var t in Model)
+                {
+                    <tr>
+                        <td><strong>@t.Modalidade</strong></td>
+                        <td>
+                            @if (t.Turno == Restaurante.Models.Turno.Almoco)
+                            { <span class="badge bg-secondary"><i class="bi bi-sun"></i> Almoço</span> }
+                            else
+                            { <span class="badge bg-dark"><i class="bi bi-moon-stars"></i> Jantar</span> }
+                        </td>
+                        <td><strong>R$ @t.Valor.ToString("F2")</strong></td>
+                        <td>
+                            @if (t.Ativa) { <span class="badge bg-success">Ativa</span> }
+                            else { <span class="badge bg-danger">Inativa</span> }
+                        </td>
+                        <td>
+                            <a class="btn btn-sm btn-outline-dark" asp-action="Edit" asp-route-id="@t.Id">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                            <a class="btn btn-sm btn-outline-danger" asp-action="Delete" asp-route-id="@t.Id">
+                                <i class="bi bi-trash"></i>
+                            </a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

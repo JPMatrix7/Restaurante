@@ -1,0 +1,416 @@
+@using Microsoft.AspNetCore.Identity
+@using Restaurante.Models
+@inject UserManager<ApplicationUser> UserManager
+@{
+    ViewData["Title"] = "Cardápio";
+    var userLogado = await UserManager.GetUserAsync(User);
+    var podeComprar = userLogado != null && await UserManager.IsInRoleAsync(userLogado, Roles.Cliente);
+    var retornoUrl = Context.Request.Path + Context.Request.QueryString;
+    var almoco = ViewBag.Almoco as List<ItemCardapio> ?? new();
+    var jantar = ViewBag.Jantar as List<ItemCardapio> ?? new();
+    var sugestaoAlmoco = ViewBag.SugestaoAlmoco as ItemCardapio;
+    var sugestaoJantar = ViewBag.SugestaoJantar as ItemCardapio;
+
+    var buscaAlmoco = ViewBag.BuscaAlmoco as string ?? "";
+    var buscaJantar = ViewBag.BuscaJantar as string ?? "";
+    var catAlmoco = ViewBag.CatAlmoco as CategoriaPrato?;
+    var catJantar = ViewBag.CatJantar as CategoriaPrato?;
+    var temFiltroAlmoco = (bool)(ViewBag.TemFiltroAlmoco ?? false);
+    var temFiltroJantar = (bool)(ViewBag.TemFiltroJantar ?? false);
+    var turnoAtivo = ViewBag.TurnoAtivo as string ?? "almoco";
+}
+
+<section class="hero">
+    <div class="hero-content">
+        <span class="hero-tag">Sabor &amp; Arte</span>
+        <h1>Uma experiência gastronômica inesquecível</h1>
+        <p class="lead">
+            Pratos preparados pelo chefe com ingredientes frescos. Reserve sua mesa ou peça delivery sem sair de casa.
+        </p>
+        @if (!User.Identity!.IsAuthenticated)
+        {
+            <a class="btn btn-accent btn-lg me-2" asp-controller="Account" asp-action="Register">
+                <i class="bi bi-person-plus me-1"></i> Cadastrar-se
+            </a>
+            <a class="btn btn-outline-light btn-lg" asp-controller="Account" asp-action="Login">
+                <i class="bi bi-box-arrow-in-right me-1"></i> Entrar
+            </a>
+        }
+    </div>
+</section>
+
+<div class="text-center mb-4">
+    <h2 class="mb-2">Nosso Cardápio</h2>
+    <p class="text-muted">Escolha o turno e filtre pelos seus pratos favoritos</p>
+</div>
+
+<!-- =================== SELETOR ALMOÇO / JANTAR =================== -->
+<div class="menu-selector">
+    <div class="row g-4">
+        <div class="col-md-6">
+            <div class="menu-selector-card @(turnoAtivo == "almoco" ? "active" : "")"
+                 data-turno="almoco" role="button" tabindex="0">
+                <i class="bi bi-sun-fill icon"></i>
+                <h3>Almoço</h3>
+                <div class="menu-selector-count">@almoco.Count prato(s) disponível(is)</div>
+                <p class="menu-selector-desc">
+                    @if (sugestaoAlmoco != null)
+                    {
+                        <span>⭐ Sugestão: <strong>@sugestaoAlmoco.Nome</strong></span>
+                    }
+                    else
+                    {
+                        <span>Clique para explorar</span>
+                    }
+                </p>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="menu-selector-card @(turnoAtivo == "jantar" ? "active" : "")"
+                 data-turno="jantar" role="button" tabindex="0">
+                <i class="bi bi-moon-stars-fill icon"></i>
+                <h3>Jantar</h3>
+                <div class="menu-selector-count">@jantar.Count prato(s) disponível(is)</div>
+                <p class="menu-selector-desc">
+                    @if (sugestaoJantar != null)
+                    {
+                        <span>⭐ Sugestão: <strong>@sugestaoJantar.Nome</strong></span>
+                    }
+                    else
+                    {
+                        <span>Clique para explorar</span>
+                    }
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ======================== ALMOÇO ======================== -->
+<section id="menu-almoco" class="menu-section" style="@(turnoAtivo == "almoco" ? "" : "display:none")">
+
+    <!-- Filtro do ALMOÇO -->
+    <div class="filter-bar">
+        <form method="get" action="#menu-almoco" class="row g-2 align-items-end mb-3">
+            <input type="hidden" name="turno" value="almoco" />
+            <!-- preserva filtros do jantar -->
+            <input type="hidden" name="buscaJantar" value="@buscaJantar" />
+            @if (catJantar.HasValue)
+            {
+                <input type="hidden" name="catJantar" value="@catJantar" />
+            }
+
+            <div class="col-md">
+                <label for="buscaAlmoco" class="form-label mb-1">
+                    <i class="bi bi-search me-1"></i> Buscar no cardápio do almoço
+                </label>
+                <input type="text" name="buscaAlmoco" id="buscaAlmoco" value="@buscaAlmoco"
+                       class="form-control" placeholder="Ex: feijoada, frango, arroz..." />
+            </div>
+            <div class="col-md-auto">
+                <button type="submit" class="btn btn-dark">
+                    <i class="bi bi-search me-1"></i> Buscar
+                </button>
+            </div>
+            @if (temFiltroAlmoco)
+            {
+                <div class="col-md-auto">
+                    <a href="@Url.Action("Index", new { turno = "almoco", buscaJantar, catJantar })"
+                       class="btn btn-outline-dark">
+                        <i class="bi bi-x-lg me-1"></i> Limpar
+                    </a>
+                </div>
+            }
+        </form>
+
+        <div>
+            <div class="small text-muted mb-2">Filtrar por categoria:</div>
+            <div class="filter-chips">
+                <a class="filter-chip @(catAlmoco == null ? "active" : "")"
+                   href="@Url.Action("Index", new { turno = "almoco", buscaAlmoco, buscaJantar, catJantar })">
+                    <i class="bi bi-collection"></i> Todas
+                </a>
+                <a class="filter-chip @(catAlmoco == CategoriaPrato.Bovina ? "active" : "")"
+                   href="@Url.Action("Index", new { turno = "almoco", buscaAlmoco, catAlmoco = CategoriaPrato.Bovina, buscaJantar, catJantar })">
+                    <i class="bi bi-fire"></i> Carne Bovina
+                </a>
+                <a class="filter-chip @(catAlmoco == CategoriaPrato.Aves ? "active" : "")"
+                   href="@Url.Action("Index", new { turno = "almoco", buscaAlmoco, catAlmoco = CategoriaPrato.Aves, buscaJantar, catJantar })">
+                    <i class="bi bi-egg-fried"></i> Aves
+                </a>
+                <a class="filter-chip @(catAlmoco == CategoriaPrato.Peixes ? "active" : "")"
+                   href="@Url.Action("Index", new { turno = "almoco", buscaAlmoco, catAlmoco = CategoriaPrato.Peixes, buscaJantar, catJantar })">
+                    <i class="bi bi-water"></i> Peixes
+                </a>
+                <a class="filter-chip @(catAlmoco == CategoriaPrato.Vegetariano ? "active" : "")"
+                   href="@Url.Action("Index", new { turno = "almoco", buscaAlmoco, catAlmoco = CategoriaPrato.Vegetariano, buscaJantar, catJantar })">
+                    <i class="bi bi-flower1"></i> Vegetariano
+                </a>
+            </div>
+        </div>
+    </div>
+
+    @if (temFiltroAlmoco)
+    {
+        var resumo = new List<string>();
+        if (!string.IsNullOrWhiteSpace(buscaAlmoco)) resumo.Add($"termo \"{buscaAlmoco}\"");
+        if (catAlmoco.HasValue) resumo.Add($"categoria {catAlmoco}");
+        <div class="alert alert-info py-2 small">
+            <i class="bi bi-funnel-fill me-1"></i>
+            <strong>Filtro ativo no almoço:</strong> @string.Join(" + ", resumo).
+            <span class="text-muted">@almoco.Count prato(s) encontrado(s).</span>
+        </div>
+    }
+
+    @if (sugestaoAlmoco != null)
+    {
+        <div class="mb-4">
+            <div class="card menu-card card-featured">
+                <div class="card-body p-4 pt-5">
+                    <div class="row align-items-center">
+                        <div class="col-md-8">
+                            <span class="badge bg-warning mb-2">
+                                <i class="bi bi-sun"></i> Sugestão do Chefe — Almoço
+                            </span>
+                            <h4 class="mb-2">@sugestaoAlmoco.Nome</h4>
+                            <p class="text-muted mb-0">@sugestaoAlmoco.Descricao</p>
+                        </div>
+                        <div class="col-md-4 text-md-end mt-3 mt-md-0">
+                            <div class="price">R$ @sugestaoAlmoco.Preco.ToString("F2")</div>
+                            <small class="text-success d-block mb-2">
+                                <i class="bi bi-tag-fill"></i> -20% para clientes
+                            </small>
+                            @if (podeComprar)
+                            {
+                                <form method="post" asp-controller="Carrinho" asp-action="Adicionar" class="m-0">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="itemId" value="@sugestaoAlmoco.Id" />
+                                    <input type="hidden" name="retorno" value="@retornoUrl" />
+                                    <button type="submit" class="btn btn-sm btn-dark">
+                                        <i class="bi bi-cart-plus"></i> Adicionar
+                                    </button>
+                                </form>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+    @if (almoco.Any(i => !i.PratoDoDia))
+    {
+        <div class="row g-3">
+            @foreach (var item in almoco.Where(i => !i.PratoDoDia))
+            {
+                <div class="col-md-6 col-lg-4">
+                    @await Html.PartialAsync("_MenuItemCard", item)
+                </div>
+            }
+        </div>
+    }
+    else if (sugestaoAlmoco == null)
+    {
+        <div class="empty-state">
+            <i class="bi bi-search"></i>
+            <h5>Nenhum prato encontrado</h5>
+            <p>Nenhum item de almoço corresponde aos filtros aplicados.</p>
+            @if (temFiltroAlmoco)
+            {
+                <a href="@Url.Action("Index", new { turno = "almoco", buscaJantar, catJantar })"
+                   class="btn btn-outline-dark mt-2">
+                    <i class="bi bi-x-lg me-1"></i> Limpar filtros do almoço
+                </a>
+            }
+        </div>
+    }
+</section>
+
+<!-- ======================== JANTAR ======================== -->
+<section id="menu-jantar" class="menu-section" style="@(turnoAtivo == "jantar" ? "" : "display:none")">
+
+    <!-- Filtro do JANTAR -->
+    <div class="filter-bar">
+        <form method="get" action="#menu-jantar" class="row g-2 align-items-end mb-3">
+            <input type="hidden" name="turno" value="jantar" />
+            <!-- preserva filtros do almoço -->
+            <input type="hidden" name="buscaAlmoco" value="@buscaAlmoco" />
+            @if (catAlmoco.HasValue)
+            {
+                <input type="hidden" name="catAlmoco" value="@catAlmoco" />
+            }
+
+            <div class="col-md">
+                <label for="buscaJantar" class="form-label mb-1">
+                    <i class="bi bi-search me-1"></i> Buscar no cardápio do jantar
+                </label>
+                <input type="text" name="buscaJantar" id="buscaJantar" value="@buscaJantar"
+                       class="form-control" placeholder="Ex: salmão, risoto, cordeiro..." />
+            </div>
+            <div class="col-md-auto">
+                <button type="submit" class="btn btn-dark">
+                    <i class="bi bi-search me-1"></i> Buscar
+                </button>
+            </div>
+            @if (temFiltroJantar)
+            {
+                <div class="col-md-auto">
+                    <a href="@Url.Action("Index", new { turno = "jantar", buscaAlmoco, catAlmoco })"
+                       class="btn btn-outline-dark">
+                        <i class="bi bi-x-lg me-1"></i> Limpar
+                    </a>
+                </div>
+            }
+        </form>
+
+        <div>
+            <div class="small text-muted mb-2">Filtrar por categoria:</div>
+            <div class="filter-chips">
+                <a class="filter-chip @(catJantar == null ? "active" : "")"
+                   href="@Url.Action("Index", new { turno = "jantar", buscaJantar, buscaAlmoco, catAlmoco })">
+                    <i class="bi bi-collection"></i> Todas
+                </a>
+                <a class="filter-chip @(catJantar == CategoriaPrato.Bovina ? "active" : "")"
+                   href="@Url.Action("Index", new { turno = "jantar", buscaJantar, catJantar = CategoriaPrato.Bovina, buscaAlmoco, catAlmoco })">
+                    <i class="bi bi-fire"></i> Carne Bovina
+                </a>
+                <a class="filter-chip @(catJantar == CategoriaPrato.Aves ? "active" : "")"
+                   href="@Url.Action("Index", new { turno = "jantar", buscaJantar, catJantar = CategoriaPrato.Aves, buscaAlmoco, catAlmoco })">
+                    <i class="bi bi-egg-fried"></i> Aves
+                </a>
+                <a class="filter-chip @(catJantar == CategoriaPrato.Peixes ? "active" : "")"
+                   href="@Url.Action("Index", new { turno = "jantar", buscaJantar, catJantar = CategoriaPrato.Peixes, buscaAlmoco, catAlmoco })">
+                    <i class="bi bi-water"></i> Peixes
+                </a>
+                <a class="filter-chip @(catJantar == CategoriaPrato.Vegetariano ? "active" : "")"
+                   href="@Url.Action("Index", new { turno = "jantar", buscaJantar, catJantar = CategoriaPrato.Vegetariano, buscaAlmoco, catAlmoco })">
+                    <i class="bi bi-flower1"></i> Vegetariano
+                </a>
+            </div>
+        </div>
+    </div>
+
+    @if (temFiltroJantar)
+    {
+        var resumo = new List<string>();
+        if (!string.IsNullOrWhiteSpace(buscaJantar)) resumo.Add($"termo \"{buscaJantar}\"");
+        if (catJantar.HasValue) resumo.Add($"categoria {catJantar}");
+        <div class="alert alert-info py-2 small">
+            <i class="bi bi-funnel-fill me-1"></i>
+            <strong>Filtro ativo no jantar:</strong> @string.Join(" + ", resumo).
+            <span class="text-muted">@jantar.Count prato(s) encontrado(s).</span>
+        </div>
+    }
+
+    @if (sugestaoJantar != null)
+    {
+        <div class="mb-4">
+            <div class="card menu-card card-featured">
+                <div class="card-body p-4 pt-5">
+                    <div class="row align-items-center">
+                        <div class="col-md-8">
+                            <span class="badge bg-warning mb-2">
+                                <i class="bi bi-moon-stars"></i> Sugestão do Chefe — Jantar
+                            </span>
+                            <h4 class="mb-2">@sugestaoJantar.Nome</h4>
+                            <p class="text-muted mb-0">@sugestaoJantar.Descricao</p>
+                        </div>
+                        <div class="col-md-4 text-md-end mt-3 mt-md-0">
+                            <div class="price">R$ @sugestaoJantar.Preco.ToString("F2")</div>
+                            <small class="text-success d-block mb-2">
+                                <i class="bi bi-tag-fill"></i> -20% para clientes
+                            </small>
+                            @if (podeComprar)
+                            {
+                                <form method="post" asp-controller="Carrinho" asp-action="Adicionar" class="m-0">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="itemId" value="@sugestaoJantar.Id" />
+                                    <input type="hidden" name="retorno" value="@retornoUrl" />
+                                    <button type="submit" class="btn btn-sm btn-dark">
+                                        <i class="bi bi-cart-plus"></i> Adicionar
+                                    </button>
+                                </form>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+    @if (jantar.Any(i => !i.PratoDoDia))
+    {
+        <div class="row g-3">
+            @foreach (var item in jantar.Where(i => !i.PratoDoDia))
+            {
+                <div class="col-md-6 col-lg-4">
+                    @await Html.PartialAsync("_MenuItemCard", item)
+                </div>
+            }
+        </div>
+    }
+    else if (sugestaoJantar == null)
+    {
+        <div class="empty-state">
+            <i class="bi bi-search"></i>
+            <h5>Nenhum prato encontrado</h5>
+            <p>Nenhum item de jantar corresponde aos filtros aplicados.</p>
+            @if (temFiltroJantar)
+            {
+                <a href="@Url.Action("Index", new { turno = "jantar", buscaAlmoco, catAlmoco })"
+                   class="btn btn-outline-dark mt-2">
+                    <i class="bi bi-x-lg me-1"></i> Limpar filtros do jantar
+                </a>
+            }
+        </div>
+    }
+</section>
+
+@section Scripts {
+    <script>
+        (function () {
+            const cards = document.querySelectorAll('.menu-selector-card');
+            const secAlmoco = document.getElementById('menu-almoco');
+            const secJantar = document.getElementById('menu-jantar');
+
+            function mostrar(turno) {
+                cards.forEach(c => c.classList.toggle('active', c.dataset.turno === turno));
+                secAlmoco.style.display = turno === 'almoco' ? '' : 'none';
+                secJantar.style.display = turno === 'jantar' ? '' : 'none';
+
+                // Atualiza a URL sem recarregar, para que o "turno" persista ao filtrar
+                const url = new URL(window.location);
+                url.searchParams.set('turno', turno);
+                window.history.replaceState({}, '', url);
+
+                // Atualiza os campos "retorno" dos formulários de Adicionar ao carrinho,
+                // para que o redirect pós-POST volte na seção correta.
+                document.querySelectorAll('input[name="retorno"]').forEach(el => {
+                    el.value = url.pathname + url.search;
+                });
+            }
+
+            cards.forEach(card => {
+                card.addEventListener('click', () => mostrar(card.dataset.turno));
+                card.addEventListener('keydown', e => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        mostrar(card.dataset.turno);
+                    }
+                });
+            });
+
+            // Mantém a posição no cardápio após aplicar filtros (busca/categoria).
+            // Se a URL tiver filtros ativos, rola para a seção do turno ativo.
+            const params = new URL(window.location).searchParams;
+            const temFiltro = params.has('buscaAlmoco') || params.has('buscaJantar')
+                           || params.has('catAlmoco') || params.has('catJantar')
+                           || params.has('turno');
+            if (temFiltro) {
+                const turno = params.get('turno') || 'almoco';
+                const alvo = turno === 'jantar' ? secJantar : secAlmoco;
+                if (alvo) alvo.scrollIntoView({ behavior: 'instant', block: 'start' });
+            }
+        })();
+    </script>
+}

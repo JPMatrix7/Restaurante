@@ -1,0 +1,91 @@
+@model IEnumerable<Restaurante.Models.ReservaMesa>
+@using Restaurante.Models
+@{ ViewData["Title"] = "Minhas reservas"; }
+
+<div class="page-header d-flex justify-content-between align-items-center flex-wrap gap-3">
+    <div>
+        <h2><i class="bi bi-calendar-check text-accent me-2"></i>Minhas reservas</h2>
+        <p class="lead mb-0">@Model.Count() reserva(s) registradas</p>
+    </div>
+    <a class="btn btn-dark" asp-action="Index">
+        <i class="bi bi-plus-lg me-1"></i> Nova reserva
+    </a>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="empty-state">
+        <i class="bi bi-calendar-x"></i>
+        <h5>Nenhuma reserva</h5>
+        <p>Faça sua primeira reserva para o jantar.</p>
+        <a class="btn btn-dark mt-2" asp-action="Index">
+            <i class="bi bi-calendar-plus me-1"></i> Reservar mesa
+        </a>
+    </div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th>Data/Hora</th>
+                    <th>Mesa</th>
+                    <th>Pessoas</th>
+                    <th>Status</th>
+                    <th style="width:120px">Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (var r in Model)
+            {
+                var futura = r.DataHora >= DateTime.Now;
+                var podeCancelar = futura
+                    && (r.Status == StatusReserva.Pendente || r.Status == StatusReserva.Confirmada);
+                var badgeClass = r.Status switch
+                {
+                    StatusReserva.Pendente => "bg-warning text-dark",
+                    StatusReserva.Confirmada => "bg-success",
+                    StatusReserva.Recusada => "bg-danger",
+                    StatusReserva.Cancelada => "bg-secondary",
+                    _ => "bg-secondary"
+                };
+                <tr>
+                    <td>
+                        <strong>@r.DataHora.ToString("dd/MM/yyyy HH:mm")</strong>
+                        @if (!string.IsNullOrWhiteSpace(r.CodigoConfirmacao))
+                        {
+                            <div class="small text-muted">
+                                <i class="bi bi-key me-1"></i>Código: <code>@r.CodigoConfirmacao</code>
+                            </div>
+                        }
+                    </td>
+                    <td>Mesa @r.Mesa?.Numero <span class="text-muted small">(@r.Mesa?.Capacidade lugares)</span></td>
+                    <td>@r.QuantidadePessoas</td>
+                    <td>
+                        <span class="badge @badgeClass">@r.Status</span>
+                        @if (!string.IsNullOrWhiteSpace(r.ObservacaoGestor))
+                        {
+                            <div class="small text-muted mt-1">
+                                <i class="bi bi-chat-dots"></i> @r.ObservacaoGestor
+                            </div>
+                        }
+                    </td>
+                    <td>
+                        @if (podeCancelar)
+                        {
+                            <form method="post" asp-action="Cancelar" asp-route-id="@r.Id"
+                                  data-confirm="Cancelar esta reserva?">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn btn-sm btn-outline-danger">
+                                    <i class="bi bi-x-lg"></i> Cancelar
+                                </button>
+                            </form>
+                        }
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+}

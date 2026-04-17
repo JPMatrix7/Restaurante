@@ -1,0 +1,107 @@
+@model IEnumerable<Restaurante.Models.SugestaoChefe>
+@using Restaurante.Models
+@{ ViewData["Title"] = "Sugestões do Chefe"; }
+
+<div class="page-header d-flex justify-content-between align-items-center flex-wrap gap-3">
+    <div>
+        <h2><i class="bi bi-star-fill text-warning me-2"></i>Sugestões do Chefe</h2>
+        <p class="lead mb-0">1 item por turno por dia recebe 20% de desconto</p>
+    </div>
+    <a class="btn btn-dark" asp-action="Create">
+        <i class="bi bi-plus-lg me-1"></i> Nova sugestão
+    </a>
+</div>
+
+@{
+    var hoje = DateTime.Today;
+    var sugHoje = Model.Where(s => s.Data == hoje).ToList();
+    var futuras = Model.Where(s => s.Data > hoje).ToList();
+    var passadas = Model.Where(s => s.Data < hoje).ToList();
+}
+
+<div class="card mb-4">
+    <div class="card-header bg-white">
+        <strong><i class="bi bi-calendar-event me-1"></i>Hoje — @hoje.ToString("dd/MM/yyyy")</strong>
+    </div>
+    <div class="card-body">
+        @if (!sugHoje.Any())
+        {
+            <div class="text-muted small">
+                <i class="bi bi-info-circle me-1"></i> Nenhuma sugestão definida para hoje.
+                Cadastre uma para ativar o desconto de 20%.
+            </div>
+        }
+        else
+        {
+            <ul class="list-group list-group-flush">
+                @foreach (var s in sugHoje)
+                {
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <div>
+                            <span class="badge bg-info-subtle text-dark me-2">@s.Turno</span>
+                            <strong>@s.ItemCardapio?.Nome</strong>
+                            <span class="text-muted small">— R$ @(s.ItemCardapio?.Preco.ToString("F2"))</span>
+                        </div>
+                        <form method="post" asp-action="Delete" asp-route-id="@s.Id"
+                              data-confirm="Remover esta sugestão?">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="btn btn-sm btn-outline-danger">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </form>
+                    </li>
+                }
+            </ul>
+        }
+    </div>
+</div>
+
+@if (futuras.Any())
+{
+    <div class="section-title"><i class="bi bi-calendar-plus"></i><h3>Programadas</h3></div>
+    <div class="table-responsive mb-4">
+        <table class="table align-middle">
+            <thead>
+                <tr><th>Data</th><th>Turno</th><th>Item</th><th></th></tr>
+            </thead>
+            <tbody>
+                @foreach (var s in futuras)
+                {
+                    <tr>
+                        <td>@s.Data.ToString("dd/MM/yyyy")</td>
+                        <td><span class="badge bg-info-subtle text-dark">@s.Turno</span></td>
+                        <td>@s.ItemCardapio?.Nome</td>
+                        <td>
+                            <form method="post" asp-action="Delete" asp-route-id="@s.Id">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn btn-sm btn-outline-danger">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+@if (passadas.Any())
+{
+    <div class="section-title"><i class="bi bi-clock-history"></i><h3>Últimos 7 dias</h3></div>
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead><tr><th>Data</th><th>Turno</th><th>Item</th></tr></thead>
+            <tbody>
+                @foreach (var s in passadas)
+                {
+                    <tr class="text-muted">
+                        <td>@s.Data.ToString("dd/MM/yyyy")</td>
+                        <td>@s.Turno</td>
+                        <td>@s.ItemCardapio?.Nome</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

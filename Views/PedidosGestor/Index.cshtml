@@ -1,0 +1,137 @@
+@model IEnumerable<Restaurante.Models.Pedido>
+@using Restaurante.Models
+@{ ViewData["Title"] = "Gerenciar pedidos"; }
+
+<div class="page-header d-flex justify-content-between align-items-center flex-wrap gap-3">
+    <div>
+        <h2><i class="bi bi-clipboard-check text-accent me-2"></i>Gerenciar pedidos</h2>
+        <p class="lead mb-0">Aprove, negue ou atualize o status dos pedidos dos clientes</p>
+    </div>
+</div>
+
+<div class="mb-3 d-flex gap-2 flex-wrap">
+    <a class="btn btn-sm @(ViewBag.StatusFiltro == null ? "btn-dark" : "btn-outline-dark")"
+       asp-action="Index">
+        <i class="bi bi-collection me-1"></i> Todos
+    </a>
+    @foreach (var s in Enum.GetValues<StatusPedido>())
+    {
+        var cls = ViewBag.StatusFiltro?.Equals(s) == true ? "btn-dark" : "btn-outline-secondary";
+        <a class="btn btn-sm @cls" asp-action="Index" asp-route-status="@((int)s)">@s</a>
+    }
+</div>
+
+@if (!Model.Any())
+{
+    <div class="empty-state">
+        <i class="bi bi-inbox"></i>
+        <h5>Nenhum pedido encontrado</h5>
+        <p>Quando os clientes fizerem pedidos, eles aparecerão aqui.</p>
+    </div>
+}
+else
+{
+    foreach (var p in Model)
+    {
+        <div class="card mb-3">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <div>
+                    <strong>Pedido #@p.Id</strong>
+                    <span class="text-muted small ms-2">@p.CriadoEm.ToString("dd/MM/yyyy HH:mm")</span>
+                    <span class="badge bg-secondary ms-2">
+                        @(p.Tipo switch
+                        {
+                            TipoPedido.Local => "🍽️ Presencial",
+                            TipoPedido.Delivery => "🛵 Delivery próprio",
+                            TipoPedido.DeliveryAplicativo => "📱 Delivery app",
+                            _ => p.Tipo.ToString()
+                        })
+                    </span>
+                    <span class="badge bg-info-subtle text-dark ms-1">@p.Turno</span>
+                    <span class="status-chip status-@p.Status.ToString().ToLower() ms-1">@p.Status</span>
+                </div>
+                <div class="text-muted small">
+                    <i class="bi bi-person"></i>
+                    @p.Cliente?.NomeCompleto (@p.Cliente?.Email)
+                </div>
+            </div>
+            <div class="card-body">
+                <ul class="list-unstyled mb-2">
+                    @foreach (var it in p.Itens)
+                    {
+                        <li>
+                            <i class="bi bi-dot"></i>
+                            <strong>@it.Quantidade×</strong> @it.ItemCardapio?.Nome —
+                            R$ @((it.PrecoUnitario * it.Quantidade).ToString("F2"))
+                            @if (it.EraPratoDoDia) { <span class="badge bg-warning ms-1"><i class="bi bi-star-fill"></i> -20%</span> }
+                        </li>
+                    }
+                </ul>
+
+                @if (p.Tipo == TipoPedido.Delivery || p.Tipo == TipoPedido.DeliveryAplicativo)
+                {
+                    <div class="small text-muted mb-2">
+                        <i class="bi bi-geo-alt me-1"></i>@p.EnderecoEntrega
+                        <span class="mx-2">|</span>
+                        <i class="bi bi-truck me-1"></i>@p.ModalidadeDelivery (R$ @p.TaxaEntrega.ToString("F2"))
+                    </div>
+                }
+
+                <div class="fw-bold mt-2">
+                    Subtotal: <span class="text-muted">R$ @p.Subtotal.ToString("F2")</span>
+                    @if (p.Desconto > 0)
+                    {
+                        <span class="text-success mx-2">| Desconto: -R$ @p.Desconto.ToString("F2")</span>
+                    }
+                    <span class="mx-2">|</span>
+                    <span class="text-primary-custom">Total: R$ @p.Total.ToString("F2")</span>
+                </div>
+
+                @if (p.Status == StatusPedido.Pendente)
+                {
+                    <div class="mt-3 d-flex gap-2 flex-wrap">
+                        <form method="post" asp-action="AtualizarStatus">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="id" value="@p.Id" />
+                            <input type="hidden" name="novoStatus" value="@((int)StatusPedido.Preparando)" />
+                            <button type="submit" class="btn btn-sm btn-success">
+                                <i class="bi bi-check-circle me-1"></i> Aprovar
+                            </button>
+                        </form>
+                        <form method="post" asp-action="AtualizarStatus"
+                              data-confirm="Cancelar este pedido?">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="id" value="@p.Id" />
+                            <input type="hidden" name="novoStatus" value="@((int)StatusPedido.Cancelado)" />
+                            <button type="submit" class="btn btn-sm btn-danger">
+                                <i class="bi bi-x-circle me-1"></i> Negar
+                            </button>
+                        </form>
+                    </div>
+                }
+                else if (p.Status == StatusPedido.Preparando)
+                {
+                    <form method="post" asp-action="AtualizarStatus" class="mt-3">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="id" value="@p.Id" />
+                        <input type="hidden" name="novoStatus" value="@((int)StatusPedido.Pronto)" />
+                        <button type="submit" class="btn btn-sm btn-warning">
+                            <i class="bi bi-bell me-1"></i> Marcar como pronto
+                        </button>
+                    </form>
+                }
+                else if (p.Status == StatusPedido.Pronto)
+                {
+                    <form method="post" asp-action="AtualizarStatus" class="mt-3">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="id" value="@p.Id" />
+                        <input type="hidden" name="novoStatus" value="@((int)StatusPedido.Entregue)" />
+                        <button type="submit" class="btn btn-sm btn-primary">
+                            <i class="bi bi-bag-check me-1"></i> Marcar como entregue
+                        </button>
+                    </form>
+                }
+            </div>
+        </div>
+    }
+}

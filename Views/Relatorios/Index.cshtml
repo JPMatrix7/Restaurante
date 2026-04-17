@@ -1,0 +1,220 @@
+@model Restaurante.Models.ViewModels.RelatoriosViewModel
+@{ ViewData["Title"] = "Relatórios"; }
+
+<div class="page-header">
+    <h2><i class="bi bi-bar-chart text-accent me-2"></i>Relatórios</h2>
+    <p class="lead mb-0">Faturamento por tipo de atendimento e itens mais vendidos</p>
+</div>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-3 align-items-end">
+            <div class="col-md-3">
+                <label class="form-label">Data inicial</label>
+                <input type="date" name="inicio" value="@Model.Inicio.ToString("yyyy-MM-dd")"
+                       class="form-control" />
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Data final</label>
+                <input type="date" name="fim" value="@Model.Fim.ToString("yyyy-MM-dd")"
+                       class="form-control" />
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Top (N)</label>
+                <input type="number" name="top" value="@Model.TopN" min="1" max="100"
+                       class="form-control" />
+            </div>
+            <div class="col-md-auto">
+                <button type="submit" class="btn btn-dark">
+                    <i class="bi bi-funnel me-1"></i> Aplicar filtro
+                </button>
+            </div>
+            <div class="col-md-auto">
+                <div class="small text-muted">
+                    Pedidos cancelados são excluídos.
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- ============== Faturamento por tipo de atendimento ============== -->
+<div class="section-title">
+    <i class="bi bi-cash-coin"></i>
+    <h3>Faturamento por tipo de atendimento</h3>
+</div>
+
+<div class="row g-3 mb-3">
+    <div class="col-md-4">
+        <div class="card text-center">
+            <div class="card-body">
+                <div class="text-muted small">Pedidos no período</div>
+                <div class="h3 mb-0">@Model.TotalPedidos</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-center">
+            <div class="card-body">
+                <div class="text-muted small">Faturamento total</div>
+                <div class="h3 mb-0 text-primary-custom">R$ @Model.TotalGeral.ToString("F2")</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-center">
+            <div class="card-body">
+                <div class="text-muted small">Período</div>
+                <div class="h5 mb-0">
+                    @Model.Inicio.ToString("dd/MM/yyyy") — @Model.Fim.ToString("dd/MM/yyyy")
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@if (!Model.FaturamentoPorTipo.Any())
+{
+    <div class="empty-state">
+        <i class="bi bi-graph-up"></i>
+        <h5>Sem dados no período</h5>
+        <p>Nenhum pedido finalizado entre as datas escolhidas.</p>
+    </div>
+}
+else
+{
+    <div class="table-responsive mb-4">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th>Tipo de atendimento</th>
+                    <th class="text-end">Pedidos</th>
+                    <th class="text-end">Subtotal</th>
+                    <th class="text-end">
+                        Desconto
+                        <i class="bi bi-info-circle-fill text-muted ms-1"
+                           data-bs-toggle="tooltip" data-bs-placement="top"
+                           title="Desconto de 20% aplicado aos itens que eram Sugestão do Chefe no dia/turno do pedido."
+                           style="cursor:help"></i>
+                    </th>
+                    <th class="text-end">Taxa de entrega</th>
+                    <th class="text-end">Total</th>
+                    <th class="text-end">% do faturamento</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var f in Model.FaturamentoPorTipo.OrderByDescending(x => x.Total))
+                {
+                    var pct = Model.TotalGeral > 0 ? (double)(f.Total / Model.TotalGeral) : 0;
+                    <tr>
+                        <td><strong>@f.Rotulo</strong></td>
+                        <td class="text-end">@f.QuantidadePedidos</td>
+                        <td class="text-end">R$ @f.Subtotal.ToString("F2")</td>
+                        <td class="text-end text-success">-R$ @f.Desconto.ToString("F2")</td>
+                        <td class="text-end">R$ @f.TaxaEntrega.ToString("F2")</td>
+                        <td class="text-end"><strong class="text-primary-custom">R$ @f.Total.ToString("F2")</strong></td>
+                        <td class="text-end">
+                            <div class="progress" style="height:18px; min-width:100px">
+                                <div class="progress-bar" role="progressbar"
+                                     style="width:@((pct * 100).ToString("F0"))%">
+                                    @pct.ToString("P1")
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+            <tfoot class="table-light fw-bold">
+                <tr>
+                    <td>Total</td>
+                    <td class="text-end">@Model.TotalPedidos</td>
+                    <td class="text-end">R$ @Model.FaturamentoPorTipo.Sum(f => f.Subtotal).ToString("F2")</td>
+                    <td class="text-end text-success">
+                        -R$ @Model.FaturamentoPorTipo.Sum(f => f.Desconto).ToString("F2")
+                    </td>
+                    <td class="text-end">
+                        R$ @Model.FaturamentoPorTipo.Sum(f => f.TaxaEntrega).ToString("F2")
+                    </td>
+                    <td class="text-end text-primary-custom">R$ @Model.TotalGeral.ToString("F2")</td>
+                    <td></td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+}
+
+<!-- ============== Itens mais vendidos ============== -->
+<div class="section-title">
+    <i class="bi bi-trophy"></i>
+    <h3>Itens mais vendidos (top @Model.TopN)</h3>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="card h-100">
+            <div class="card-header bg-white">
+                <strong><i class="bi bi-list-ol me-1"></i>Geral</strong>
+            </div>
+            @{ await RenderizarTop(Model.ItensMaisVendidos); }
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card h-100">
+            <div class="card-header bg-white">
+                <strong><i class="bi bi-star-fill text-warning me-1"></i>Com sugestão do chefe</strong>
+            </div>
+            @{ await RenderizarTop(Model.ItensMaisVendidosSugestao); }
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card h-100">
+            <div class="card-header bg-white">
+                <strong><i class="bi bi-dash-circle text-muted me-1"></i>Sem sugestão do chefe</strong>
+            </div>
+            @{ await RenderizarTop(Model.ItensMaisVendidosSemSugestao); }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.querySelectorAll('[data-bs-toggle="tooltip"]')
+            .forEach(el => new bootstrap.Tooltip(el));
+    </script>
+}
+
+@{
+    async Task RenderizarTop(List<Restaurante.Models.ViewModels.ItemMaisVendidoVM> lista)
+    {
+        if (!lista.Any())
+        {
+            <div class="card-body text-muted small">
+                <i class="bi bi-inbox me-1"></i> Sem dados no período.
+            </div>
+            return;
+        }
+        <ol class="list-group list-group-numbered list-group-flush">
+            @foreach (var i in lista)
+            {
+                <li class="list-group-item d-flex justify-content-between align-items-start">
+                    <div class="ms-2 me-auto">
+                        <div class="fw-semibold">
+                            @i.Nome
+                            @if (i.EraPratoDoDia)
+                            {
+                                <span class="badge bg-warning ms-1">
+                                    <i class="bi bi-star-fill"></i>
+                                </span>
+                            }
+                        </div>
+                        <div class="small text-muted">
+                            R$ @i.Faturamento.ToString("F2")
+                        </div>
+                    </div>
+                    <span class="badge bg-dark rounded-pill">@i.Quantidade un.</span>
+                </li>
+            }
+        </ol>
+        await Task.CompletedTask;
+    }
+}

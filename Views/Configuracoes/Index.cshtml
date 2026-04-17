@@ -1,0 +1,74 @@
+@model Restaurante.Models.ViewModels.ConfiguracaoReservaViewModel
+@{ ViewData["Title"] = "Configurações"; }
+
+<div class="page-header">
+    <h2><i class="bi bi-gear text-accent me-2"></i>Configurações de reserva</h2>
+    <p class="lead mb-0">Regras aplicadas a todas as reservas de mesa</p>
+</div>
+
+<div class="card">
+    <div class="card-body p-4">
+        <form method="post">
+            <input type="hidden" asp-for="Id" />
+            <div asp-validation-summary="All" class="text-danger mb-3"></div>
+
+            <div class="mb-4">
+                <label class="form-label">Antecedência mínima para reserva</label>
+                <div class="row g-2">
+                    <div class="col-6 col-md-3">
+                        <div class="input-group">
+                            <input asp-for="AntecedenciaHoras" class="form-control" type="number" min="0" max="720" />
+                            <span class="input-group-text">h</span>
+                        </div>
+                        <span asp-validation-for="AntecedenciaHoras" class="text-danger small"></span>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <div class="input-group">
+                            <input asp-for="AntecedenciaMinutos" class="form-control" type="number" min="0" max="59" />
+                            <span class="input-group-text">min</span>
+                        </div>
+                        <span asp-validation-for="AntecedenciaMinutos" class="text-danger small"></span>
+                    </div>
+                </div>
+                <div class="form-text">
+                    <i class="bi bi-info-circle me-1"></i>
+                    Tempo mínimo entre o momento da solicitação e o horário reservado.
+                </div>
+            </div>
+
+            <div class="divider"></div>
+
+            <h5 class="mb-3"><i class="bi bi-clock me-1"></i>Período disponível para reservas</h5>
+            <p class="text-muted small">
+                Defina a janela de horário em que as reservas podem ser solicitadas (com precisão de minutos).
+            </p>
+
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label asp-for="HorarioInicio" class="form-label">
+                        <i class="bi bi-sunrise me-1"></i>Início
+                    </label>
+                    <input asp-for="HorarioInicio" class="form-control" type="time" step="60" />
+                    <span asp-validation-for="HorarioInicio" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="HorarioFim" class="form-label">
+                        <i class="bi bi-sunset me-1"></i>Fim
+                    </label>
+                    <input asp-for="HorarioFim" class="form-control" type="time" step="60" />
+                    <span asp-validation-for="HorarioFim" class="text-danger small"></span>
+                </div>
+            </div>
+            <div class="form-text mt-2 mb-4">
+                <i class="bi bi-lightbulb me-1"></i>
+                Exemplo: Início 18:30 e Fim 22:00 → clientes podem reservar entre 18:30 e 21:59.
+            </div>
+
+            <button type="submit" class="btn btn-dark">
+                <i class="bi bi-check-lg me-1"></i> Salvar configurações
+            </button>
+        </form>
+    </div>
+</div>
+
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

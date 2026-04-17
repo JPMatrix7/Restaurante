@@ -1,0 +1,32 @@
+@model Restaurante.Models.AplicativoParceiro
+<div asp-validation-summary="All" class="text-danger"></div>
+<div class="mb-3">
+    <label asp-for="Nome" class="form-label"></label>
+    <input asp-for="Nome" class="form-control" placeholder="iFood, Rappi, AppX..." />
+    <span asp-validation-for="Nome" class="text-danger"></span>
+</div>
+<div class="row g-3">
+    <div class="col-md-6">
+        <label asp-for="ComissaoPercentual" class="form-label">Comissão (%)</label>
+        <div class="input-group">
+            <input asp-for="ComissaoPercentual" class="form-control" type="text" inputmode="decimal"
+                   placeholder="15,0" autocomplete="off" />
+            <span class="input-group-text">%</span>
+        </div>
+        <div class="form-text">Use vírgula com 1 casa decimal. Ex: 15,0 = 15% sobre o subtotal.</div>
+        <span asp-validation-for="ComissaoPercentual" class="text-danger"></span>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="TaxaFixa" class="form-label">Taxa fixa</label>
+        <div class="input-group">
+            <span class="input-group-text">R$</span>
+            <input asp-for="TaxaFixa" class="form-control" type="text" inputmode="decimal"
+                   placeholder="3,99" autocomplete="off" />
+        </div>
+        <span asp-validation-for="TaxaFixa" class="text-danger"></span>
+    </div>
+</div>
+<div class="form-check mb-3 mt-3">
+    <input asp-for="Ativo" class="form-check-input" />
+    <label asp-for="Ativo" class="form-check-label"></label>
+</div>

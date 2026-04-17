@@ -1,0 +1,110 @@
+@{
+    ViewData["Title"] = "Painel do gestor";
+    var periodo = ViewBag.Periodo as string ?? "hoje";
+}
+
+<div class="page-header">
+    <h2><i class="bi bi-speedometer2 text-accent me-2"></i>Painel do gestor</h2>
+    <p class="lead">Visão geral do restaurante — @ViewBag.PeriodoLabel</p>
+</div>
+
+<div class="mb-3 d-flex gap-2 flex-wrap">
+    <a class="btn btn-sm @(periodo == "hoje" ? "btn-dark" : "btn-outline-dark")"
+       asp-action="Index" asp-route-periodo="hoje">
+        <i class="bi bi-calendar-day me-1"></i> Hoje
+    </a>
+    <a class="btn btn-sm @(periodo == "semana" ? "btn-dark" : "btn-outline-dark")"
+       asp-action="Index" asp-route-periodo="semana">
+        <i class="bi bi-calendar-week me-1"></i> Semana
+    </a>
+    <a class="btn btn-sm @(periodo == "mes" ? "btn-dark" : "btn-outline-dark")"
+       asp-action="Index" asp-route-periodo="mes">
+        <i class="bi bi-calendar-month me-1"></i> Mês
+    </a>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-3 col-sm-6">
+        <a class="text-decoration-none" asp-controller="PedidosGestor" asp-action="Index">
+            <div class="card text-center h-100">
+                <div class="card-body">
+                    <i class="bi bi-receipt text-primary-custom" style="font-size:2rem"></i>
+                    <div class="text-muted small mt-2">Pedidos (@ViewBag.PeriodoLabel)</div>
+                    <div class="h3 mb-0">@ViewBag.PedidosPeriodo</div>
+                </div>
+            </div>
+        </a>
+    </div>
+    <div class="col-md-3 col-sm-6">
+        <div class="card text-center h-100">
+            <div class="card-body">
+                <i class="bi bi-calendar-check text-primary-custom" style="font-size:2rem"></i>
+                <div class="text-muted small mt-2">Reservas (@ViewBag.PeriodoLabel)</div>
+                <div class="h3 mb-0">@ViewBag.ReservasPeriodo</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 col-sm-6">
+        <div class="card text-center h-100">
+            <div class="card-body">
+                <i class="bi bi-cash-coin text-primary-custom" style="font-size:2rem"></i>
+                <div class="text-muted small mt-2">Faturamento (@ViewBag.PeriodoLabel)</div>
+                <div class="h3 mb-0">R$ @(((decimal)ViewBag.FaturamentoPeriodo).ToString("F2"))</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 col-sm-6">
+        <a class="text-decoration-none" asp-controller="Cardapio" asp-action="Index">
+            <div class="card text-center h-100">
+                <div class="card-body">
+                    <i class="bi bi-journal-text text-primary-custom" style="font-size:2rem"></i>
+                    <div class="text-muted small mt-2">Itens do cardápio</div>
+                    <div class="h3 mb-0">@ViewBag.TotalItens</div>
+                </div>
+            </div>
+        </a>
+    </div>
+</div>
+
+<div class="section-title">
+    <i class="bi bi-tools"></i>
+    <h3>Gerenciamento rápido</h3>
+</div>
+
+<div class="row g-3">
+    <div class="col-md-4">
+        <a asp-controller="PedidosGestor" asp-action="Index" class="btn btn-dark w-100">
+            <i class="bi bi-clipboard-check me-1"></i> Gerenciar pedidos
+        </a>
+    </div>
+    <div class="col-md-4">
+        <a asp-controller="Cardapio" asp-action="Index" class="btn btn-outline-dark w-100">
+            <i class="bi bi-journal-text me-1"></i> Cardápio
+        </a>
+    </div>
+    <div class="col-md-4">
+        <a asp-controller="Mesas" asp-action="Index" class="btn btn-outline-dark w-100">
+            <i class="bi bi-grid-3x3 me-1"></i> Mesas (@ViewBag.TotalMesas)
+        </a>
+    </div>
+    <div class="col-md-4">
+        <a asp-controller="TaxasDelivery" asp-action="Index" class="btn btn-outline-dark w-100">
+            <i class="bi bi-truck me-1"></i> Taxas delivery próprio
+        </a>
+    </div>
+    <div class="col-md-4">
+        <a asp-controller="Aplicativos" asp-action="Index" class="btn btn-outline-dark w-100">
+            <i class="bi bi-phone me-1"></i> Apps parceiros
+        </a>
+    </div>
+    <div class="col-md-4">
+        <a asp-controller="Relatorios" asp-action="Index" class="btn btn-outline-dark w-100">
+            <i class="bi bi-bar-chart me-1"></i> Relatórios
+        </a>
+    </div>
+    <div class="col-md-4">
+        <a asp-controller="Configuracoes" asp-action="Index" class="btn btn-outline-dark w-100">
+            <i class="bi bi-gear me-1"></i> Configurações
+        </a>
+    </div>
+</div>

@@ -1,0 +1,81 @@
+@model IEnumerable<Restaurante.Models.Pedido>
+@using Restaurante.Models
+@{ ViewData["Title"] = "Meus pedidos"; }
+
+<div class="page-header d-flex justify-content-between align-items-center flex-wrap gap-3">
+    <div>
+        <h2><i class="bi bi-receipt text-accent me-2"></i>Meus pedidos</h2>
+        <p class="lead mb-0">@Model.Count() pedido(s) realizados</p>
+    </div>
+    <a class="btn btn-dark" asp-action="Novo">
+        <i class="bi bi-plus-lg me-1"></i> Novo pedido
+    </a>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="empty-state">
+        <i class="bi bi-bag-x"></i>
+        <h5>Nenhum pedido ainda</h5>
+        <p>Explore o cardápio e faça seu primeiro pedido.</p>
+        <a class="btn btn-dark mt-2" asp-action="Novo">
+            <i class="bi bi-bag-plus me-1"></i> Fazer pedido
+        </a>
+    </div>
+}
+
+@foreach (var p in Model)
+{
+    <div class="card mb-3">
+        <div class="card-header bg-white d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <div>
+                <strong>Pedido #@p.Id</strong>
+                <span class="text-muted small ms-2">@p.CriadoEm.ToString("dd/MM/yyyy HH:mm")</span>
+            </div>
+            <div>
+                <span class="badge bg-secondary">
+                    @(p.Tipo switch
+                    {
+                        TipoPedido.Local => "🍽️ Presencial",
+                        TipoPedido.Delivery => "🛵 Delivery próprio",
+                        TipoPedido.DeliveryAplicativo => "📱 Delivery app",
+                        _ => p.Tipo.ToString()
+                    }) / @p.Turno
+                </span>
+                <span class="status-chip status-@p.Status.ToString().ToLower() ms-1">@p.Status</span>
+            </div>
+        </div>
+        <div class="card-body">
+            <ul class="list-unstyled mb-3">
+                @foreach (var it in p.Itens)
+                {
+                    <li class="mb-1">
+                        <i class="bi bi-dot"></i>
+                        <strong>@it.Quantidade×</strong> @it.ItemCardapio?.Nome —
+                        R$ @((it.PrecoUnitario * it.Quantidade).ToString("F2"))
+                        @if (it.EraPratoDoDia) { <span class="badge bg-warning ms-1"><i class="bi bi-star-fill"></i> -20%</span> }
+                    </li>
+                }
+            </ul>
+
+            <div class="row g-2 small">
+                <div class="col-md-4">Subtotal: <strong>R$ @p.Subtotal.ToString("F2")</strong></div>
+                @if (p.Desconto > 0)
+                {
+                    <div class="col-md-4 text-success">Desconto: <strong>-R$ @p.Desconto.ToString("F2")</strong></div>
+                }
+                @if (p.Tipo == TipoPedido.Delivery || p.Tipo == TipoPedido.DeliveryAplicativo)
+                {
+                    <div class="col-md-4">Taxa (@p.ModalidadeDelivery): <strong>R$ @p.TaxaEntrega.ToString("F2")</strong></div>
+                }
+            </div>
+            @if (p.Tipo == TipoPedido.Delivery && !string.IsNullOrEmpty(p.EnderecoEntrega))
+            {
+                <div class="small text-muted mt-2">
+                    <i class="bi bi-geo-alt me-1"></i>@p.EnderecoEntrega
+                </div>
+            }
+            <h5 class="text-primary-custom mt-3 mb-0">Total: R$ @p.Total.ToString("F2")</h5>
+        </div>
+    </div>
+}

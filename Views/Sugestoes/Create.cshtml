@@ -1,0 +1,73 @@
+@model Restaurante.Models.SugestaoChefe
+@using Microsoft.AspNetCore.Mvc.Rendering
+@{
+    ViewData["Title"] = "Nova sugestão";
+    var itensAlmoco = ViewBag.ItensAlmoco as List<SelectListItem> ?? new();
+    var itensJantar = ViewBag.ItensJantar as List<SelectListItem> ?? new();
+}
+
+<div class="page-header">
+    <h2><i class="bi bi-star text-accent me-2"></i>Nova sugestão do chefe</h2>
+    <p class="lead mb-0">Apenas 1 sugestão por turno por dia (regra única)</p>
+</div>
+
+<div class="card">
+    <div class="card-body p-4">
+        <form method="post">
+            <div asp-validation-summary="All" class="text-danger mb-3"></div>
+
+            <div class="row g-3 mb-3">
+                <div class="col-md-4">
+                    <label asp-for="Data" class="form-label"></label>
+                    <input asp-for="Data" type="date" class="form-control"
+                           value="@Model.Data.ToString("yyyy-MM-dd")" />
+                    <span asp-validation-for="Data" class="text-danger small"></span>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="Turno" class="form-label"></label>
+                    <select asp-for="Turno" asp-items="Html.GetEnumSelectList<Restaurante.Models.Turno>()"
+                            class="form-select" id="turnoSelect"></select>
+                </div>
+            </div>
+
+            <div class="mb-3" id="blocoAlmoco">
+                <label class="form-label">Item (almoço)</label>
+                <select name="ItemCardapioId" asp-items="itensAlmoco" class="form-select">
+                    <option value="">-- selecione --</option>
+                </select>
+            </div>
+
+            <div class="mb-3" id="blocoJantar" style="display:none">
+                <label class="form-label">Item (jantar)</label>
+                <select name="ItemCardapioId" asp-items="itensJantar" class="form-select" disabled>
+                    <option value="">-- selecione --</option>
+                </select>
+            </div>
+
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-dark"><i class="bi bi-check-lg me-1"></i> Salvar</button>
+                <a class="btn btn-outline-dark" asp-action="Index"><i class="bi bi-x-lg me-1"></i> Cancelar</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        (function () {
+            const sel = document.getElementById('turnoSelect');
+            const a = document.getElementById('blocoAlmoco');
+            const j = document.getElementById('blocoJantar');
+            function atualizar() {
+                const isAlmoco = sel.value === '@((int)Restaurante.Models.Turno.Almoco)';
+                a.style.display = isAlmoco ? '' : 'none';
+                j.style.display = isAlmoco ? 'none' : '';
+                a.querySelector('select').disabled = !isAlmoco;
+                j.querySelector('select').disabled = isAlmoco;
+            }
+            sel.addEventListener('change', atualizar);
+            atualizar();
+        })();
+    </script>
+}

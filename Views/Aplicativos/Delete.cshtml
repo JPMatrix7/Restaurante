@@ -1,0 +1,32 @@
+@model Restaurante.Models.AplicativoParceiro
+@{ ViewData["Title"] = "Remover aplicativo"; }
+
+<div class="page-header">
+    <h2><i class="bi bi-trash text-danger me-2"></i>Remover aplicativo</h2>
+</div>
+
+<div class="alert alert-warning">
+    <i class="bi bi-exclamation-triangle-fill me-1"></i>
+    Tem certeza que deseja remover <strong>@Model.Nome</strong>?
+    Se o aplicativo já tiver pedidos associados, ele será apenas desativado.
+</div>
+
+<div class="card">
+    <div class="card-body p-4">
+        <dl class="row mb-3">
+            <dt class="col-sm-3">Nome</dt>
+            <dd class="col-sm-9">@Model.Nome</dd>
+            <dt class="col-sm-3">Comissão</dt>
+            <dd class="col-sm-9">@Model.Comissao.ToString("P1")</dd>
+            <dt class="col-sm-3">Taxa fixa</dt>
+            <dd class="col-sm-9">R$ @Model.TaxaFixa.ToString("F2")</dd>
+        </dl>
+        <form method="post">
+            <input type="hidden" asp-for="Id" />
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-danger"><i class="bi bi-trash me-1"></i> Remover</button>
+                <a class="btn btn-outline-dark" asp-action="Index"><i class="bi bi-x-lg me-1"></i> Cancelar</a>
+            </div>
+        </form>
+    </div>
+</div>

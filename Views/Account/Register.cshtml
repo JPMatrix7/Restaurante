@@ -1,0 +1,128 @@
+@model Restaurante.Models.ViewModels.RegisterViewModel
+@{ ViewData["Title"] = "Cadastrar"; }
+
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="card shadow-sm">
+            <div class="card-body p-4 p-md-5">
+                <div class="text-center mb-4">
+                    <i class="bi bi-person-plus text-primary-custom" style="font-size:3rem;"></i>
+                    <h2 class="mt-2">Criar conta</h2>
+                    <p class="text-muted small mb-0">
+                        Ao se cadastrar, você será registrado como <strong>cliente</strong>.
+                    </p>
+                </div>
+
+                <form method="post">
+                    <div asp-validation-summary="All" class="text-danger mb-3"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="NomeCompleto" class="form-label">
+                            <i class="bi bi-person me-1"></i>@Html.DisplayNameFor(m => m.NomeCompleto)
+                        </label>
+                        <input asp-for="NomeCompleto" class="form-control" placeholder="Ex: João da Silva" />
+                        <span asp-validation-for="NomeCompleto" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Email" class="form-label">
+                            <i class="bi bi-envelope me-1"></i>@Html.DisplayNameFor(m => m.Email)
+                        </label>
+                        <input asp-for="Email" class="form-control" placeholder="seu@email.com" />
+                        <span asp-validation-for="Email" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Telefone" class="form-label">
+                            <i class="bi bi-telephone me-1"></i>@Html.DisplayNameFor(m => m.Telefone)
+                        </label>
+                        <input asp-for="Telefone" class="form-control" placeholder="(xx)xxxxx-xxxx"
+                               id="telefone" maxlength="14" inputmode="tel" />
+                        <span asp-validation-for="Telefone" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Senha" class="form-label">
+                            <i class="bi bi-lock me-1"></i>@Html.DisplayNameFor(m => m.Senha)
+                        </label>
+                        <input asp-for="Senha" class="form-control" id="senha" />
+                        <div class="form-text mt-2">
+                            <ul class="list-unstyled mb-0" id="requisitos-senha">
+                                <li id="req-min" class="text-danger">
+                                    <i class="bi bi-circle"></i> Mínimo de 6 caracteres
+                                </li>
+                                <li id="req-num" class="text-danger">
+                                    <i class="bi bi-circle"></i> Pelo menos 1 número
+                                </li>
+                                <li id="req-letra" class="text-danger">
+                                    <i class="bi bi-circle"></i> Pelo menos 1 letra
+                                </li>
+                            </ul>
+                        </div>
+                        <span asp-validation-for="Senha" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-4">
+                        <label asp-for="ConfirmarSenha" class="form-label">
+                            <i class="bi bi-lock-fill me-1"></i>@Html.DisplayNameFor(m => m.ConfirmarSenha)
+                        </label>
+                        <input asp-for="ConfirmarSenha" class="form-control" id="confirmar-senha" />
+                        <span asp-validation-for="ConfirmarSenha" class="text-danger small"></span>
+                        <div id="msg-conf" class="form-text text-danger d-none">
+                            <i class="bi bi-exclamation-circle"></i> As senhas não conferem.
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-dark w-100 mb-3">
+                        <i class="bi bi-person-check me-1"></i> Cadastrar
+                    </button>
+
+                    <div class="text-center">
+                        <small class="text-muted">Já tem conta?</small>
+                        <a asp-action="Login">Entrar</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        // Máscara de telefone
+        document.getElementById('telefone').addEventListener('input', function () {
+            let v = this.value.replace(/\D/g, '');
+            if (v.length > 11) v = v.substring(0, 11);
+            if (v.length > 6) v = '(' + v.substring(0,2) + ')' + v.substring(2,7) + '-' + v.substring(7);
+            else if (v.length > 2) v = '(' + v.substring(0,2) + ')' + v.substring(2);
+            else if (v.length > 0) v = '(' + v;
+            this.value = v;
+        });
+
+        // Validação visual de senha
+        const senhaInput = document.getElementById('senha');
+        const confInput = document.getElementById('confirmar-senha');
+        function check() {
+            const v = senhaInput.value;
+            setReq('req-min', v.length >= 6);
+            setReq('req-num', /\d/.test(v));
+            setReq('req-letra', /[a-zA-Z]/.test(v));
+            checkConf();
+        }
+        function checkConf() {
+            const match = senhaInput.value === confInput.value && confInput.value.length > 0;
+            const msg = document.getElementById('msg-conf');
+            if (confInput.value.length > 0) msg.classList.toggle('d-none', match);
+        }
+        function setReq(id, ok) {
+            const el = document.getElementById(id);
+            const icon = el.querySelector('i');
+            el.classList.toggle('text-success', ok);
+            el.classList.toggle('text-danger', !ok);
+            if (icon) icon.className = 'bi ' + (ok ? 'bi-check-circle-fill' : 'bi-circle');
+        }
+        senhaInput.addEventListener('input', check);
+        confInput.addEventListener('input', checkConf);
+    </script>
+}

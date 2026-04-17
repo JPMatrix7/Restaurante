@@ -1,0 +1,80 @@
+@model Restaurante.Models.ViewModels.ReservaFormViewModel
+@{
+    ViewData["Title"] = "Reservar mesa";
+    var dataPadrao = ViewBag.DataPadrao as string ?? DateTime.Today.AddDays(1).AddHours(18).ToString("yyyy-MM-ddTHH:mm");
+    var inicioH = (ViewBag.HorarioInicio as string) ?? "18:00";
+    var fimH = (ViewBag.HorarioFim as string) ?? "22:00";
+    var antecedenciaTxt = (ViewBag.Antecedencia as string) ?? "2h";
+}
+
+<div class="page-header">
+    <h2><i class="bi bi-calendar-plus text-accent me-2"></i>Reservar mesa</h2>
+    <p class="lead mb-0">Reserve sua mesa para jantar</p>
+</div>
+
+<div class="row">
+    <div class="col-lg-7">
+        <div class="alert alert-info d-flex align-items-center mb-4">
+            <i class="bi bi-info-circle-fill me-2"></i>
+            <div>
+                Reservas das <strong>@inicioH</strong> às <strong>@fimH</strong>,
+                com no mínimo <strong>@antecedenciaTxt</strong> de antecedência.
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-body p-4">
+                <form method="post" novalidate>
+                    <div asp-validation-summary="All" class="text-danger mb-3"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="QuantidadePessoas" class="form-label">
+                            <i class="bi bi-people me-1"></i>@Html.DisplayNameFor(m => m.QuantidadePessoas)
+                        </label>
+                        <input asp-for="QuantidadePessoas" type="number" min="1" max="50" class="form-control"
+                               placeholder="Ex: 4" />
+                        <span asp-validation-for="QuantidadePessoas" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="DataHora" class="form-label">
+                            <i class="bi bi-calendar-event me-1"></i>@Html.DisplayNameFor(m => m.DataHora)
+                        </label>
+                        <input asp-for="DataHora" type="text" class="form-control fp-datetime"
+                               id="dataHoraInput"
+                               data-min="@DateTime.Now.ToString("yyyy-MM-ddTHH:mm")"
+                               data-min-time="@inicioH"
+                               data-max-time="@fimH"
+                               placeholder="Selecione data e hora" />
+                        <span asp-validation-for="DataHora" class="text-danger small"></span>
+                    </div>
+
+                    <button type="submit" class="btn btn-dark">
+                        <i class="bi bi-search me-1"></i> Buscar mesas disponíveis
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card bg-light">
+            <div class="card-body">
+                <h5><i class="bi bi-lightbulb text-accent me-1"></i> Como funciona?</h5>
+                <ol class="small mb-0 ps-3">
+                    <li>Informe quantas pessoas virão e o horário desejado.</li>
+                    <li>Mostraremos somente as mesas com capacidade suficiente e disponíveis no horário escolhido.</li>
+                    <li>Selecione a mesa que preferir e confirme a reserva.</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        const input = document.getElementById('dataHoraInput');
+        if (!input.value) input.value = '@dataPadrao';
+    </script>
+}

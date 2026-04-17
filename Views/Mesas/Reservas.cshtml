@@ -1,0 +1,58 @@
+@model Restaurante.Models.Mesa
+@{ ViewData["Title"] = $"Reservas — Mesa {Model.Numero}"; }
+
+<div class="page-header d-flex justify-content-between align-items-center flex-wrap gap-3">
+    <div>
+        <h2><i class="bi bi-calendar3 text-accent me-2"></i>Reservas da Mesa @Model.Numero</h2>
+        <p class="lead mb-0">Capacidade: @Model.Capacidade pessoas</p>
+    </div>
+    <a class="btn btn-outline-dark" asp-action="Index">
+        <i class="bi bi-arrow-left me-1"></i> Voltar
+    </a>
+</div>
+
+@if (!Model.Reservas.Any())
+{
+    <div class="empty-state">
+        <i class="bi bi-calendar-x"></i>
+        <h5>Nenhuma reserva</h5>
+        <p>Esta mesa ainda não possui reservas.</p>
+    </div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th>Data/Hora</th>
+                    <th>Cliente</th>
+                    <th>Pessoas</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var r in Model.Reservas)
+                {
+                    var badgeClass = r.Status switch
+                    {
+                        Restaurante.Models.StatusReserva.Pendente => "bg-warning text-dark",
+                        Restaurante.Models.StatusReserva.Confirmada => "bg-success",
+                        Restaurante.Models.StatusReserva.Recusada => "bg-danger",
+                        Restaurante.Models.StatusReserva.Cancelada => "bg-secondary",
+                        _ => "bg-secondary"
+                    };
+                    <tr>
+                        <td>@r.DataHora.ToString("dd/MM/yyyy HH:mm")</td>
+                        <td>
+                            <strong>@r.Cliente?.NomeCompleto</strong>
+                            <div class="small text-muted">@r.Cliente?.Email</div>
+                        </td>
+                        <td>@r.QuantidadePessoas</td>
+                        <td><span class="badge @badgeClass">@r.Status</span></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
